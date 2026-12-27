@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carlo Flores — Security Automation, Detection Engineering &amp; Python Backend</title>
+  <meta name="description" content="Portfolio of Carlo Flores, an early-career Security Automation, Detection Engineering, and Python Backend Engineer based in Calgary, AB. Former Bell Cyber Security Content Engineer, B.C.S. Honours (Carleton), Microsoft SC-200 &amp; CrowdStrike CCFA.">
+  <link rel="canonical" href="https://carloflores.com/">
+  <meta property="og:title" content="Carlo Flores — Security Automation &amp; Python Backend">
+  <meta property="og:description" content="Security Automation, Detection Engineering, and Python Backend Engineer in Calgary, AB. SC-200 &amp; CCFA certified.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://carloflores.com/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#FAF9F5">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23161614'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='28' font-weight='600' fill='%23FAF9F5'%3ECF%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" id="nav-brand">Carlo Flores</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#projects" id="nav-projects">Projects</a>
+        <a href="#experience" id="nav-experience">Experience</a>
+        <a href="#skills" id="nav-skills">Skills</a>
+        <a href="#contact" id="nav-contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero container">
+      <p class="eyebrow mono">Calgary, AB · Open to Remote &amp; Relocation in Canada</p>
+      <h1 class="hero-title">Security automation, detection engineering, and reliable Python systems.</h1>
+      <p class="hero-lead">
+        I'm <strong>Carlo Flores</strong>, an early-career engineer with a B.C.S. (Honours) in Artificial Intelligence &amp; Machine Learning from Carleton University and enterprise SOC experience at Bell Cyber. Certified in <strong>Microsoft SC-200</strong> and <strong>CrowdStrike CCFA</strong>, I build log normalization pipelines, automated response playbooks, and reproducible offline evaluation harnesses.
+      </p>
+
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary" id="copy-email-hero" data-copy-email="hi@carloflores.com">
+          <span class="btn-label">hi@carloflores.com</span>
+          <span class="btn-hint" aria-hidden="true">Copy</span>
+        </button>
+        <a class="btn btn-secondary" id="link-github-hero" href="https://github.com/tfwe" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a class="btn btn-secondary" id="link-linkedin-hero" href="https://www.linkedin.com/in/carlo-flores/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      </div>
+
+      <dl class="credentials-strip">
+        <div class="cred-item">
+          <dt class="mono">Experience</dt>
+          <dd>Bell Cyber (2025–2026)</dd>
+        </div>
+        <div class="cred-item">
+          <dt class="mono">Education</dt>
+          <dd>B.C.S. Honours, Carleton</dd>
+        </div>
+        <div class="cred-item">
+          <dt class="mono">Certifications</dt>
+          <dd>Microsoft SC-200 · CCFA</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="projects" class="section container reveal">
+      <div class="section-head">
+        <h2 class="section-title">Selected Projects</h2>
+        <p class="section-sub">Grounded, reproducible repositories with offline tests and honest benchmarks.</p>
+      </div>
+
+      <div class="project-grid">
+        <article class="project-card" id="project-ai-triage-agent">
+          <div class="project-meta">
+            <span class="mono project-kicker">Security Automation · Featured</span>
+            <a class="project-repo mono" id="repo-ai-triage-agent" href="https://github.com/tfwe/ai-triage-agent" target="_blank" rel="noopener noreferrer">tfwe/ai-triage-agent ↗</a>
+          </div>
+          <h3 class="project-title">Containerized AI Security Triage Agent</h3>
+          <p class="project-desc">
+            Automated SOC alert triage pipeline parsing six vendor log formats (Cisco ASA, ECAR EDR, Snort/Suricata, Linux, Windows Event XML, and Zeek) into a read-only SQLite store (<code>mode=ro</code>). Enforces structured Pydantic outputs and runs a Dockerized offline-replayable evaluation harness benchmarked against a deterministic rules baseline.
+          </p>
+          <ul class="metric-list mono">
+            <li>90.3% golden accuracy (28/31)</li>
+            <li>0 missed detections</li>
+            <li>100% rules baseline disclosed</li>
+            <li>CIC-IDS2017 &amp; Bot-IoT holdouts</li>
+          </ul>
+          <p class="project-stack mono">Python · Pydantic · SQLite · Docker</p>
+        </article>
+
+        <article class="project-card" id="project-calgary-permit-pipeline">
+          <div class="project-meta">
+            <span class="mono project-kicker">Data Engineering · Featured</span>
+            <a class="project-repo mono" id="repo-calgary-permit-pipeline" href="https://github.com/tfwe/calgary-permit-pipeline" target="_blank" rel="noopener noreferrer">tfwe/calgary-permit-pipeline ↗</a>
+          </div>
+          <h3 class="project-title">Calgary Permit Lead Pipeline</h3>
+          <p class="project-desc">
+            Municipal open-data ETL and contact-enrichment pipeline over City of Calgary building and development permits. Normalizes and caches company records in SQLite, outputs structured HTML and CSV lead lists, and replays recorded HTTP fixtures offline in CI so every push stays reproducible without live network dependencies.
+          </p>
+          <ul class="metric-list mono">
+            <li>~300 companies cached</li>
+            <li>~2,900 lines of pytest</li>
+            <li>Offline HTTP fixture replay</li>
+          </ul>
+          <p class="project-stack mono">Python · SQLite · pytest</p>
+        </article>
+      </div>
+
+      <div class="tooling-block">
+        <h3 class="tooling-heading mono">Systems &amp; Tooling</h3>
+        <ul class="tooling-list">
+          <li class="tooling-item" id="tooling-nixos">
+            <div class="tooling-main">
+              <div class="tooling-title-row">
+                <span class="tooling-name">nixos &amp; pi-nixos</span>
+                <span class="tooling-links mono">
+                  <a id="repo-nixos" href="https://github.com/tfwe/nixos" target="_blank" rel="noopener noreferrer">tfwe/nixos ↗</a>
+                  <a id="repo-pi-nixos" href="https://github.com/tfwe/pi-nixos" target="_blank" rel="noopener noreferrer">tfwe/pi-nixos ↗</a>
+                </span>
+              </div>
+              <p class="tooling-desc">Declarative NixOS 26.11 fleet (laptop, desktop, WSL2, Raspberry Pi 4B) with <code>sops-nix</code> secrets and atomic Tailscale deployments.</p>
+            </div>
+          </li>
+          <li class="tooling-item" id="tooling-llm-arbiter">
+            <div class="tooling-main">
+              <div class="tooling-title-row">
+                <span class="tooling-name">llm-arbiter</span>
+                <span class="tooling-links mono">
+                  <a id="repo-llm-arbiter" href="https://github.com/tfwe/llm-arbiter" target="_blank" rel="noopener noreferrer">tfwe/llm-arbiter ↗</a>
+                </span>
+              </div>
+              <p class="tooling-desc">Zero-dependency Python stdlib OpenAI-compatible HTTP proxy with TOML routing policy and GPU/RAM-aware failover.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="experience" class="section container reveal">
+      <div class="section-head">
+        <h2 class="section-title">Experience &amp; Education</h2>
+      </div>
+
+      <ol class="timeline">
+        <li class="timeline-item" id="exp-bell-cyber">
+          <div class="timeline-meta mono">
+            <span>09/2025 – 02/2026</span>
+            <span>Mississauga, ON</span>
+          </div>
+          <div class="timeline-body">
+            <h3 class="timeline-role">Security Content Engineer <span class="role-note">(converted from SOC Analyst Co-op)</span></h3>
+            <p class="timeline-org">Bell Cyber</p>
+            <p class="timeline-copy">
+              Single continuous stretch combining a four-month SOC analyst co-op and full-time conversion. Built Python ETL parsers normalizing Cisco, VMware, and HPE telemetry into SIEM schemas (Microsoft Sentinel, FortiSIEM), engineered FortiSOAR and ASOC automated incident-response playbooks via REST APIs, and authored KQL detections across cloud and hybrid environments.
+            </p>
+          </div>
+        </li>
+
+        <li class="timeline-item" id="exp-wireless-wave">
+          <div class="timeline-meta mono">
+            <span>05/2024 – 08/2024</span>
+            <span>Toronto, ON</span>
+          </div>
+          <div class="timeline-body">
+            <h3 class="timeline-role">Technical Sales Associate</h3>
+            <p class="timeline-org">Wireless Wave</p>
+            <p class="timeline-copy">Retail technical sales and mobile device setup.</p>
+          </div>
+        </li>
+
+        <li class="timeline-item" id="edu-carleton">
+          <div class="timeline-meta mono">
+            <span>09/2019 – 05/2025</span>
+            <span>Ottawa, ON</span>
+          </div>
+          <div class="timeline-body">
+            <h3 class="timeline-role">Bachelor of Computer Science, Honours</h3>
+            <p class="timeline-org">Carleton University</p>
+            <p class="timeline-copy">Specialization in Artificial Intelligence and Machine Learning.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="skills" class="section container reveal">
+      <div class="section-head">
+        <h2 class="section-title">Skills &amp; Certifications</h2>
+      </div>
+
+      <div class="skills-grid">
+        <div class="skill-group">
+          <h3 class="skill-heading mono">Security &amp; Detection</h3>
+          <ul class="skill-list">
+            <li>Microsoft Sentinel</li>
+            <li>FortiSIEM</li>
+            <li>FortiSOAR</li>
+            <li>ASOC / SOAR</li>
+            <li>KQL</li>
+            <li>IDPS / NGFW</li>
+            <li>Network Telemetry</li>
+            <li>Incident Response</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <h3 class="skill-heading mono">Python &amp; Backend</h3>
+          <ul class="skill-list">
+            <li>Python (Pydantic, SQLite, pytest)</li>
+            <li>REST APIs</li>
+            <li>SQL</li>
+            <li>Bash</li>
+            <li>ETL Pipelines</li>
+            <li>Offline Evaluation Harnesses</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <h3 class="skill-heading mono">Infrastructure</h3>
+          <ul class="skill-list">
+            <li>Docker</li>
+            <li>Linux (NixOS, Ubuntu)</li>
+            <li>Azure</li>
+            <li>Git / GitHub Actions</li>
+            <li>Tailscale</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="certs-row">
+        <div class="cert-card" id="cert-sc200">
+          <span class="mono cert-code">SC-200</span>
+          <span class="cert-name">Microsoft Certified: Security Operations Analyst Associate</span>
+        </div>
+        <div class="cert-card" id="cert-ccfa">
+          <span class="mono cert-code">CCFA</span>
+          <span class="cert-name">CrowdStrike Certified Falcon Administrator</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section container reveal contact-section">
+      <h2 class="contact-title">Get in touch</h2>
+      <p class="contact-copy">
+        Open to early-career and junior roles in Security Automation, SOC / Detection Engineering, and Python backend development — prioritizing Calgary-local, remote, and Canada-wide opportunities.
+      </p>
+      <div class="contact-actions">
+        <a class="btn btn-primary" id="mailto-contact" href="mailto:hi@carloflores.com">Email hi@carloflores.com</a>
+        <button type="button" class="btn btn-secondary" id="copy-email-footer" data-copy-email="hi@carloflores.com">
+          <span class="btn-label">Copy address</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <div class="footer-inner mono">
+      <span>© 2026 Carlo Flores</span>
+      <div class="footer-links">
+        <a href="https://github.com/tfwe" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/carlo-flores/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="mailto:hi@carloflores.com">hi@carloflores.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
