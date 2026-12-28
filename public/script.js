@@ -43,6 +43,26 @@
     });
   });
 
+  // Close mobile navigation menu on link tap, outside click, or Escape.
+  const mobileMenu = document.getElementById('mobile-menu');
+  if (mobileMenu) {
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.removeAttribute('open');
+      });
+    });
+    document.addEventListener('click', (event) => {
+      if (mobileMenu.hasAttribute('open') && !mobileMenu.contains(event.target)) {
+        mobileMenu.removeAttribute('open');
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && mobileMenu.hasAttribute('open')) {
+        mobileMenu.removeAttribute('open');
+      }
+    });
+  }
+
   // Subtle section reveal respecting prefers-reduced-motion.
   const sections = document.querySelectorAll('.reveal');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
