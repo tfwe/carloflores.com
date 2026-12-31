@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>146 Weights, Zero Training: Building a Digital-Logic Interpreter Inside One Looped Transformer — Carlo Flores</title>
+  <meta name="description" content="How I hand-built a 146-nonzero-parameter looped transformer that executes arbitrary clocked digital circuits encoded in input tokens, runs bit-exact in native FP16/BF16, and hits 1.30M passes/sec in a single persistent Triton kernel.">
+  <link rel="canonical" href="https://carloflores.com/writing/loopgate/">
+  <meta property="og:title" content="146 Weights, Zero Training: A Digital-Logic Interpreter Inside One Looped Transformer">
+  <meta property="og:description" content="Why analytic transformers break in 16-bit precision, how 7-bit bipolar addressing fixes it, writing a persistent Triton kernel under the 255-register ceiling, and turning XOR into OR live in WebGPU.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://carloflores.com/writing/loopgate/">
+  <meta property="og:image" content="https://carloflores.com/loopgate/og-poster.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="146 Weights, Zero Training: A Digital-Logic Interpreter Inside One Looped Transformer">
+  <meta name="twitter:description" content="Analytic looped transformer running arbitrary ≤128-node clocked circuits bit-exact in FP16/BF16, with a persistent Triton kernel and live WebGPU ablation lab.">
+  <meta name="twitter:image" content="https://carloflores.com/loopgate/og-poster.png">
+  <meta name="theme-color" content="#FAF9F5">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="./article.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../">
+        <picture class="brand-mark" aria-hidden="true">
+          <source srcset="../../cat-icon.webp" type="image/webp">
+          <img class="brand-icon" src="../../cat-icon.png" alt="" width="36" height="44" decoding="async">
+        </picture>
+        <span class="brand-name">Carlo Flores</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../../">Home</a>
+        <a href="../../loopgate/">Live Demo</a>
+        <a href="https://github.com/tfwe/loopgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="article-shell">
+    <a class="article-back mono" href="../../">← Back to carloflores.com</a>
+
+    <header class="article-header">
+      <p class="article-kicker mono">Engineering Deep-Dive · Transformers, Numerics &amp; GPU Kernels</p>
+      <h1 class="article-title">146 Weights, Zero Training: Building a Digital-Logic Interpreter Inside One Looped Transformer</h1>
+      <p class="article-deck">
+        How to pack an arbitrary clocked circuit simulator into 33 kilobytes of frozen transformer weights, keep it bit-exact in native FP16 and BF16 without float64 hacks, and run a million circuits a second in a single GPU launch.
+      </p>
+      <div class="article-meta mono">
+        <span>Carlo Flores</span>
+        <span>·</span>
+        <time datetime="2026-12-30">December 2026</time>
+        <span>·</span>
+        <span>~8 min read</span>
+      </div>
+      <div class="article-links">
+        <a class="btn btn-primary" href="../../loopgate/">Open Live WebGPU Demo</a>
+        <a class="btn btn-secondary" href="../../loopgate/#circuit=rule110_24&ablate=gate_XOR_and">Try XOR → OR Ablation</a>
+        <a class="btn btn-secondary" href="https://github.com/tfwe/loopgate" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>
+      </div>
+    </header>
+
+    <article class="article-body">
+      <p>
+        If you open the <a href="../../loopgate/#circuit=rule110_24&ablate=gate_XOR_and">live browser demo</a> for <strong>loopgate</strong> right now, you will see a 24-cell Rule 110 cellular automaton evolving generation by generation. Nothing in the JavaScript or WebGPU shader knows what Rule 110 is, what a logic gate is, or how to add two bits together. The browser is running a completely generic, single-layer looped transformer on a frozen 33.4-kilobyte weight file.
+      </p>
+      <p>
+        Now click one toggle in the sidebar to mute ten specific floating-point numbers inside that weight file. Immediately, every XOR gate in the running simulation turns into an OR gate, and the spacetime diagram warps across the screen. Unmute those ten numbers, and exact Rule 110 snaps right back.
+      </p>
+
+      <figure class="article-figure">
+        <video autoplay loop muted playsinline controls poster="../../loopgate/og-poster.png">
+          <source src="./assets/loopgate_demo.mp4" type="video/mp4">
+        </video>
+        <figcaption>
+          The zero-backend browser lab running on the exact same frozen 33.4 KB weights as the PyTorch and Triton implementations: 24-cell periodic Rule 110, live surgical weight ablation (muting 10 weights to turn XOR into OR, and 4 weights to break scratchpad clearing), an 8-bit Fibonacci state machine, and a custom boolean DSL compiling a 2-bit multiplier on the fly.
+        </figcaption>
+      </figure>
+
+      <p>
+        I built <strong>loopgate</strong> as a systems and numerical-engineering exercise, not as a claim about how gradient-trained language models learn logic and definitely not as a replacement for Verilator. Every weight in the model is analytically constructed by hand—zero gradient descent, zero training data. The whole interpreter fits inside <strong>146 nonzero parameters</strong> in the recurrent transformer block (124 weights and 22 biases, out of 8,352 total FP32 parameters including zeros and identity input/output projections).
+      </p>
+      <p>
+        What surprised me most while building it wasn't that a transformer can represent logic gates—theory papers have shown variants of that for years. The interesting engineering problems started when I tried to make the construction <em>run cleanly on real hardware</em>: exact in native 16-bit floating point, fast enough to saturate a consumer Blackwell GPU in a single kernel launch, and small enough to dissect live in a browser.
+      </p>
+
+      <h2>Putting the Circuit in the Tokens Instead of the Weights</h2>
+
+      <p>
+        There are two very different ways to compile computation into a transformer. One approach, popularized by tools like Tracr and ALTA, compiles each program into its own dedicated set of weights: a new program means a new weight matrix. The other approach, explored by Giannou et al. and more recently by Percepta's WebAssembly VM and Loom, builds a <em>fixed-weight interpreter</em> whose weights never change while the program lives in the input tokens.
+      </p>
+      <p>
+        <strong>loopgate</strong> takes the fixed-weight interpreter route, narrowed down to parallel digital logic. Instead of executing one sequential CPU instruction per loop, every token represents a single circuit node—an input pin, a constant, a logic gate (NOT, AND, OR, NAND, NOR, XOR), or a clocked D flip-flop. Each token carries a 40-number state vector holding its own address, the addresses of up to two upstream wires, its gate type as a one-hot tag, its current logic value, two scratchpad slots, and a clock pulse bit.
+      </p>
+      <p>
+        Because the circuit topology lives in the tokens, the exact same frozen weight file runs a 4-bit ALU, an 8-bit Fibonacci counter, a 24-cell periodic Rule 110 ring, or whatever custom circuit you type into the browser compiler. Even better, you can pack thousands of <em>completely different</em> circuits into a single GPU batch and run them simultaneously.
+      </p>
+
+      <div class="stage-grid">
+        <div class="stage-card">
+          <p class="stage-num">Stage 1 · 32 weights</p>
+          <p class="stage-name">Dual-Port Pointer Bus</p>
+          <p class="stage-desc">Two attention heads look up each gate's two upstream node IDs in parallel and copy their current bit values into two scratchpad channels.</p>
+        </div>
+        <div class="stage-card">
+          <p class="stage-num">Stage 2 · 12 weights</p>
+          <p class="stage-name">Residual-Stream Erase</p>
+          <p class="stage-desc">Six ReLU neurons compute &minus;x to clear the scratchpad and stale output value before writing fresh results, preventing values from piling up.</p>
+        </div>
+        <div class="stage-card">
+          <p class="stage-num">Stage 3 · 102 weights</p>
+          <p class="stage-name">Parallel ALU &amp; Snap</p>
+          <p class="stage-desc">Eleven pairs of saturated ReLU ramps evaluate every gate and flip-flop at once and snap the output cleanly back to 0 or 1.</p>
+        </div>
+      </div>
+
+      <p>
+        One architectural detail is worth stating plainly: the runner itself is strictly generic. An automated AST test enforces that the core forward pass contains zero circuit, gate, or normalization logic—it is just standard residual attention followed by a two-layer ReLU MLP, repeated for <em>R</em> ticks. Because queries and keys only read the static wire addresses, the attention pattern stays constant across all <em>R</em> ticks. Neither the PyTorch baselines nor the Triton kernel cache the attention matrix across steps, specifically so the runner stays task-agnostic.
+      </p>
+
+      <h2>Why Analytic Transformers Break in 16-Bit Precision (and the Geometry Fix)</h2>
+
+      <p>
+        On paper, turning softmax attention into a wire lookup is easy: just crank the attention temperature up toward infinity until softmax behaves like hardmax. In real FP16 or BF16 hardware, that trick falls apart fast. Huge logits overflow 16-bit exponent ranges, tiny sub-precision rounding errors leak across tokens, and over 16 or 64 recurrent ticks those tiny leaks compound until your circuit melts into noise. That is why many theoretical constructions assume infinite precision, hard attention, or 64-bit floats.
+      </p>
+      <p>
+        To make <strong>loopgate</strong> run bit-exact in native PyTorch FP16 and BF16 with zero floating-point hacks, I traded unbounded address space for clean geometry. Every node gets a 7-bit bipolar address made of +1s and &minus;1s, which caps any single circuit at 128 nodes. When an attention head compares a gate's wire pointer against every node's ID using a dot product, an exact match scores +7 while even the closest possible 1-bit mismatch drops to +5.
+      </p>
+
+      <div class="equation-box">
+        Exact address match: &nbsp; (+7) &times; 10 = +70<br>
+        Closest 1-bit mismatch: (+5) &times; 10 = +50 &nbsp;<span class="eq-comment">// fixed 20-point logit margin</span><br>
+        Worst-case leakage: &nbsp;&nbsp; 127 &times; e<sup>&minus;20</sup> &approx; 2.6 &times; 10<sup>&minus;7</sup> &nbsp;<span class="eq-comment">// snapped back to {0, 1} every tick</span>
+      </div>
+
+      <p>
+        With a modest attention scale of 10, the largest logit anywhere in the network is 70—completely comfortable for both FP16 and BF16—while every wrong wire sits at least 20 logit units below the right one. Across up to 127 competing nodes, FP32 and BF16 attention leakage stays below three parts in ten million. In FP16, <em>e</em><sup>&minus;20</sup> (&approx; 2.06 &times; 10<sup>&minus;9</sup>) actually underflows below FP16's smallest representable subnormal (5.96 &times; 10<sup>&minus;8</sup>) and rounds straight to zero.
+      </p>
+      <p>
+        The second half of the trick happens inside the MLP. Every logic gate is implemented with a pair of ReLU neurons forming a flat-topped step ramp—zero below 0, one above 1. Inputs are scaled by &plusmn;4 with half-integer biases so every valid Boolean combination lands at least 1.5 units deep inside the flat deadband. Any sub-millionth leakage from attention gets wiped back to an exact 0.0 or 1.0 on every single tick. Across 224 test evaluations spanning a 4-bit ALU, an 8-bit adder, and 24 fuzzed combinational DAGs, native FP16 and BF16 both hit <strong>100.00% exactness with 0.00 measured value error</strong>.
+      </p>
+
+      <figure class="article-figure">
+        <img src="./assets/noise_collapse.svg" alt="Precision and weight-noise collapse sweep showing 100% exactness in FP16 and BF16, and additive vs multiplicative noise survival">
+        <figcaption>
+          Weight-noise collapse across 224 evaluations (5 seeds per noise level). Additive Gaussian noise degrades exactness 2&times; to 5&times; earlier than multiplicative noise because it perturbs all 8,126 structural zeros in the 97.3%-sparse weight matrices.
+        </figcaption>
+      </figure>
+
+      <p>
+        The noise sweep turned up a neat diagnostic result. Multiplicative noise—scaling existing weights by small random factors—survives two to five times higher variance than additive noise. Why? Because 97.3% of the model's parameters are exact zeros. Multiplicative noise leaves every zero identically zero, preserving the clean isolation between channels. Additive noise fills all 8,126 zeros with tiny Gaussian cross-talk that couples unrelated channels and snowballs across loop iterations.
+      </p>
+
+      <h2>Writing a Persistent Triton Kernel Under the 255-Register Ceiling</h2>
+
+      <p>
+        Once the math worked, I wanted to see how fast the same looped transformer could actually execute on a consumer GPU (an NVIDIA RTX 5070 Ti, 70 SMs, Blackwell architecture). In eager PyTorch, running 64 ticks of a 29-node 4-bit adder takes about 8.7 milliseconds—painfully slow for 8,352 parameters, because Python dispatch and kernel launch overhead completely dominate the actual math. Even after compiling the graph and capturing a TF32 CUDA Graph to strip away CPU launch latency, each tick still has to write its hidden state out to GPU memory (GDDR7/L2) and read it back in for the next kernel.
+      </p>
+      <p>
+        At 40 channels and up to 128 nodes, a circuit's entire hidden state is tiny—it fits comfortably inside a single streaming multiprocessor's registers and shared memory. So I wrote a single-launch persistent Triton kernel that loads the circuit once, runs all <em>R</em> attention-and-MLP ticks on-chip, and writes the final state back to global memory at the very end.
+      </p>
+
+      <figure class="article-figure">
+        <img src="./assets/latency_ladder.svg" alt="Single-circuit latency ladder comparing eager PyTorch, torch.compile, FP32/TF32 CUDA Graphs, and persistent Triton on RTX 5070 Ti">
+        <figcaption>
+          Single-circuit latency on RTX 5070 Ti (batch size 1, pre-resident CUDA tensors). Fusing all R loop steps into a single persistent Triton launch runs 3.24&times; to 11.06&times; faster than TF32 CUDA Graphs across settled circuits.
+        </figcaption>
+      </figure>
+
+      <p>
+        The trickiest part of writing that kernel wasn't the math; it was the <strong>255-register-per-thread ceiling</strong>. My first instinct was to hoist all six weight matrices into registers outside the loop so the inner loop never touched memory at all. On the larger 64- and 128-node tiles, that blew past the register limit and triggered heavy spilling. The fix was counterintuitive: keep the active hidden state in registers and let the inner loop reload the tiny weight tiles from L1 cache instead. That kept shared memory well under the 99 KB per-block limit and held register spills to zero on the 4-bit adder and 4-bit ALU, with just 2 spills on the 8-bit adder and 10 spills on the 128-node DAG.
+      </p>
+      <p>
+        At batch size 1, a single persistent block only uses 1 of the RTX 5070 Ti's 70 SMs. Because every circuit's wiring lives in its tokens, scaling across the whole GPU is just a matter of launching a grid of <em>B</em> blocks—one distinct circuit per block—in <strong>one kernel launch</strong>. Going from 1 circuit to 70 completely different circuits at 64 nodes and 16 ticks adds just 1.8 microseconds total (67.2 &mu;s to 69.0 &mu;s), immediately crossing a million passes per second.
+      </p>
+
+      <figure class="article-figure">
+        <img src="./assets/batch_throughput.svg" alt="Heterogeneous multi-circuit batch throughput reaching 1.30M 16-tick passes per second in a single Triton launch">
+        <figcaption>
+          Heterogeneous batching where every slot in the batch is a distinct circuit topology. At batch 4,096, the unchunked CUDA Graph hits a memory-footprint cliff, so we compare against a chunked 4&times;1024 TF32 CUDA Graph baseline (5.17&times; faster at N=64, 8.22&times; at N=128).
+        </figcaption>
+      </figure>
+
+      <p>
+        At batch 1,024, the kernel peaks at <strong>1.30 million 16-tick passes per second</strong> (0.77 microseconds per pass, 5.26&times; faster than TF32 CUDA Graphs). At batch 4,096, an unchunked CUDA Graph hits a sharp memory cliff materializing the 4,096-wide attention tensor; comparing against a fairer chunked 4&times;1,024 TF32 CUDA Graph still leaves the single-launch persistent kernel 5.17&times; faster at 64 nodes (3.36 ms) and 8.22&times; faster at 128 nodes (9.20 ms), with 100% bit-exact parity across every circuit.
+      </p>
+
+      <div class="callout">
+        <p class="callout-title">A Necessary Sanity Check</p>
+        <p>
+          Those speedups compare execution tiers of the <em>same looped transformer</em>—not a transformer against a conventional simulator. A plain Python loop evaluating the 4-bit adder on CPU takes roughly <strong>11 microseconds</strong>, compared to <strong>49 microseconds</strong> for the persistent Triton transformer on an RTX 5070 Ti. Matrix multiplications are a hilariously expensive way to simulate 29 logic gates; the point here is eliminating dispatch and memory round-trips inside a recurrent neural block.
+        </p>
+      </div>
+
+      <h2>Dissecting the Weights Live in WebGPU</h2>
+
+      <p>
+        Because the entire model is 33.4 kilobytes of FP32 weights, shipping the real weights to the browser took almost no effort. The <a href="../../loopgate/">interactive lab</a> runs a pure-FP32 WebGPU compute shader (with a bit-identical JavaScript fallback for browsers without WebGPU) on the exact same binary weight file generated by the Python compiler.
+      </p>
+      <p>
+        My favorite part of the lab is the surgical ablation panel, not because muting hand-written weights is some breakthrough in mechanistic interpretability, but because it serves as a <strong>live falsifiability check</strong>. If someone suspects the browser is secretly faking the simulation in JavaScript, they can zero out individual weight primitives and watch the exact algebraic failure mode appear:
+      </p>
+      <ul>
+        <li><strong>Mute the XOR cancellation pair (10 weights):</strong> The model implements XOR as <code>OR(a, b) &minus; AND(a, b)</code> using two separate ramp pairs. Zeroing the negative AND pair leaves the positive OR pair intact, instantaneously turning every XOR gate into an OR gate across the entire circuit (causing 40 out of 120 node mismatches on Rule 110).</li>
+        <li><strong>Mute scratchpad-A erase (4 weights):</strong> Without the negative identity pair wiping the scratchpad channel each tick, residual wire values pile up across iterations and saturate downstream gates.</li>
+        <li><strong>Mute flip-flop hold (10 weights):</strong> Clocked registers still capture on a rising clock edge, but immediately drop back to zero whenever the clock goes low, collapsing the 8-bit Fibonacci counter and Rule 110 state to zero.</li>
+      </ul>
+
+      <div class="demo-cta">
+        <div class="demo-cta-copy">
+          <h3>Break the weights yourself</h3>
+          <p>Jump straight into the live Rule 110 simulation with the 10-weight XOR &rarr; OR ablation pre-loaded, or compile your own custom boolean circuit into tokens.</p>
+        </div>
+        <a class="btn btn-primary" href="../../loopgate/#circuit=rule110_24&ablate=gate_XOR_and">Launch Ablation Lab &rarr;</a>
+      </div>
+
+      <h2>Where This Fits—and What It Does Not Prove</h2>
+
+      <p>
+        It is easy to overclaim with projects like this, so let me draw the boundaries clearly. <strong>loopgate</strong> stands on a well-mapped line of research: Dehghani et al. (2018) introduced weight-tied Universal Transformers; P&eacute;rez et al. (2021) proved hard-attention Turing completeness; Giannou et al. (2023) built a fixed-weight looped transformer executing sequential SUBLEQ-style programs; Weiss et al. (2021), Tracr (2023), and ALTA (2024) formalized compiling RASP programs into per-program weights; Merrill &amp; Sabharwal (2023) characterized log-precision expressivity bounds; and Fan et al. (2024) studied training looped transformers for length generalization. More recently, Percepta's <em>transformer-vm</em> (March 2026) compiled a 35-opcode WebAssembly VM into transformer weights, and Loom (April 2026) built a full program-independent neural computer with browser and FPGA targets.
+      </p>
+      <p>
+        Within that landscape, <strong>loopgate</strong> occupies a deliberately small, inspectable corner: a 146-parameter parallel netlist interpreter designed for native 16-bit exactness, persistent single-launch Triton batching, and interactive weight-level inspection. A few hard limits come with that territory:
+      </p>
+      <ul>
+        <li><strong>Finite state, not an unbounded tape:</strong> The 7-bit bipolar address space caps circuits at 128 nodes. A 24-cell periodic Rule 110 ring has 2<sup>24</sup> states—a finite instantiation of a Turing-complete local rule, not a Turing machine.</li>
+        <li><strong>External clock control:</strong> The host loop drives the clock pulse channel and chooses how many settling ticks <em>R</em> to run.</li>
+        <li><strong>Zero training claims:</strong> I did run a small, single-seed AdamW noisy-recovery probe (starting from the analytic weights perturbed by small Gaussian noise), which recovered depth-7 DAGs and the depth-11 ALU before collapsing on the depth-17 adder. Because it is a single-seed probe that confounds loop depth with sequence-length padding, I kept it out of the main README and archived it in <a href="https://github.com/tfwe/loopgate/blob/main/docs/adamw_probe.md" target="_blank" rel="noopener noreferrer">docs/adamw_probe.md</a> rather than overselling it.</li>
+      </ul>
+
+      <div class="article-table-wrap">
+        <table class="article-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Verified Result</th>
+              <th class="num">Scope / Caveat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Looped-block parameters</td>
+              <td><strong>146 nonzero</strong> (124 weights + 22 biases)</td>
+              <td class="num">8,352 total FP32 (32.6 KiB)</td>
+            </tr>
+            <tr>
+              <td>Native FP16 / BF16 exactness</td>
+              <td><strong>100.00%</strong> across 224 cases</td>
+              <td class="num">0.00 worst value error</td>
+            </tr>
+            <tr>
+              <td>Single-circuit Triton (B=1)</td>
+              <td><strong>3.24&times;&ndash;11.06&times;</strong> vs TF32 CUDA Graphs</td>
+              <td class="num">RTX 5070 Ti, settled rows</td>
+            </tr>
+            <tr>
+              <td>Heterogeneous batch peak</td>
+              <td><strong>1.30M</strong> 16-tick passes/sec (1 launch)</td>
+              <td class="num">N=64, B=1,024 (0.77 &mu;s/pass)</td>
+            </tr>
+            <tr>
+              <td>Batch 4,096 vs chunked graph</td>
+              <td><strong>5.17&times;</strong> (N=64) &middot; <strong>8.22&times;</strong> (N=128)</td>
+              <td class="num">vs 4&times;1,024 TF32 CUDA Graph</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        If you want to reproduce the benchmarks, inspect the exact weight-writing code, or run the 87-test suite yourself, everything lives in <a href="https://github.com/tfwe/loopgate" target="_blank" rel="noopener noreferrer">tfwe/loopgate</a>. And if you just want to watch ten floating-point numbers break Rule 110 in real time, the <a href="../../loopgate/#circuit=rule110_24&ablate=gate_XOR_and">WebGPU lab</a> needs no setup at all.
+      </p>
+    </article>
+
+    <nav class="article-footer-nav" aria-label="Article links">
+      <a class="btn btn-secondary" href="../../">← Portfolio Home</a>
+      <div class="article-links">
+        <a class="btn btn-primary" href="../../loopgate/">Open Live Demo</a>
+        <a class="btn btn-secondary" href="https://github.com/tfwe/loopgate" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+      </div>
+    </nav>
+  </main>
+
+  <footer class="site-footer container">
+    <div class="footer-inner mono">
+      <span>© 2026 Carlo Flores</span>
+      <div class="footer-links">
+        <a href="https://github.com/tfwe" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/carlo-flores/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="mailto:hi@carloflores.com">hi@carloflores.com</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
