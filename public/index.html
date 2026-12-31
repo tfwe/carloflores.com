@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Carlo Flores — Security Automation, Detection Engineering &amp; Python Backend</title>
-  <meta name="description" content="Portfolio of Carlo Flores, an early-career Security Automation, Detection Engineering, and Python Backend Engineer based in Calgary, AB. Former Bell Cyber Security Content Engineer, B.C.S. Honours (Carleton), Microsoft SC-200 &amp; CrowdStrike CCFA.">
+  <title>Carlo Flores — AI Research, ML Systems &amp; Python Engineering</title>
+  <meta name="description" content="Portfolio of Carlo Flores — AI Research, ML Systems, and Python Engineering in Calgary, AB. B.C.S. Honours in AI &amp; ML (Carleton), GPU kernels, mechanistic interpretability, and reproducible systems.">
   <link rel="canonical" href="https://carloflores.com/">
-  <meta property="og:title" content="Carlo Flores — Security Automation &amp; Python Backend">
-  <meta property="og:description" content="Security Automation, Detection Engineering, and Python Backend Engineer in Calgary, AB. SC-200 &amp; CCFA certified.">
+  <meta property="og:title" content="Carlo Flores — AI Research &amp; ML Systems">
+  <meta property="og:description" content="AI Research, ML Systems, and Python Engineering in Calgary, AB. B.C.S. Honours in AI &amp; ML (Carleton).">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://carloflores.com/">
   <meta property="og:image" content="https://carloflores.com/icon-512.png">
@@ -41,6 +41,7 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="#projects" id="nav-projects">Projects</a>
+        <a href="writing/loopgate/" id="nav-writing">Writing</a>
         <a href="#experience" id="nav-experience">Experience</a>
         <a href="#skills" id="nav-skills">Skills</a>
         <a href="#contact" id="nav-contact">Contact</a>
@@ -59,6 +60,7 @@
         </summary>
         <nav class="mobile-nav" aria-label="Mobile navigation">
           <a href="#projects">Projects</a>
+          <a href="writing/loopgate/">Writing</a>
           <a href="#experience">Experience</a>
           <a href="#skills">Skills</a>
           <a href="#contact">Contact</a>
@@ -70,9 +72,9 @@
   <main id="main">
     <section id="top" class="hero container">
       <p class="eyebrow mono">Calgary, AB · Open to Remote &amp; Relocation in Canada</p>
-      <h1 class="hero-title">Security automation, detection engineering, and reliable Python systems.</h1>
+      <h1 class="hero-title">Mechanistic AI research, GPU kernels, and reproducible Python systems.</h1>
       <p class="hero-lead">
-        I'm <strong>Carlo Flores</strong>, an early-career engineer with a B.C.S. (Honours) in Artificial Intelligence &amp; Machine Learning from Carleton University and enterprise SOC experience at Bell Cyber. Certified in <strong>Microsoft SC-200</strong> and <strong>CrowdStrike CCFA</strong>, I build log normalization pipelines, automated response playbooks, and reproducible offline evaluation harnesses.
+        I'm <strong>Carlo Flores</strong>, a computer science honours graduate (<strong>AI &amp; ML</strong>, Carleton University) focused on mechanistic interpretability, low-level GPU kernels, and verifiable ML systems. Previously at Bell Cyber building Python telemetry pipelines and automated response tooling, I care about small, inspectable models and benchmarks that hold up under scrutiny.
       </p>
 
       <div class="hero-actions">
@@ -86,16 +88,16 @@
 
       <dl class="credentials-strip">
         <div class="cred-item">
-          <dt class="mono">Experience</dt>
-          <dd>Bell Cyber (2025–2026)</dd>
+          <dt class="mono">Focus</dt>
+          <dd>AI Research &amp; ML Systems</dd>
         </div>
         <div class="cred-item">
           <dt class="mono">Education</dt>
-          <dd>B.C.S. Honours, Carleton</dd>
+          <dd>B.C.S. Honours (AI &amp; ML), Carleton</dd>
         </div>
         <div class="cred-item">
-          <dt class="mono">Certifications</dt>
-          <dd>Microsoft SC-200 · CCFA</dd>
+          <dt class="mono">Industry</dt>
+          <dd>Bell Cyber (2025–2026)</dd>
         </div>
       </dl>
     </section>
@@ -103,18 +105,41 @@
     <section id="projects" class="section container reveal">
       <div class="section-head">
         <h2 class="section-title">Selected Projects</h2>
-        <p class="section-sub">Grounded, reproducible repositories with offline tests and honest benchmarks.</p>
+        <p class="section-sub">Inspectable models, custom GPU kernels, and reproducible engineering with honest benchmarks.</p>
       </div>
 
       <div class="project-grid">
+        <article class="project-card project-card-featured" id="project-loopgate">
+          <div class="project-meta">
+            <span class="mono project-kicker">AI Research · GPU Kernels · Featured</span>
+            <a class="project-repo mono" id="repo-loopgate" href="https://github.com/tfwe/loopgate" target="_blank" rel="noopener noreferrer">tfwe/loopgate ↗</a>
+          </div>
+          <h3 class="project-title">loopgate — 146-Weight Digital-Logic Interpreter in One Looped Transformer</h3>
+          <p class="project-desc">
+            An analytically constructed, zero-training looped transformer that executes arbitrary clocked digital circuits encoded in its input tokens. Runs bit-exact in native FP16/BF16 via 7-bit bipolar addressing, saturates an RTX 5070 Ti in a single persistent Triton launch, and ships with a zero-backend WebGPU lab where muting 10 weights turns every XOR gate into OR live.
+          </p>
+          <ul class="metric-list mono">
+            <li>146 nonzero block params</li>
+            <li>100% FP16/BF16 exact</li>
+            <li>1.30M passes/s (1 launch)</li>
+            <li>Live WebGPU ablation</li>
+          </ul>
+          <div class="project-actions">
+            <a class="btn btn-primary btn-sm" href="writing/loopgate/">Read Technical Deep-Dive →</a>
+            <a class="btn btn-secondary btn-sm" href="loopgate/">Open Live Demo</a>
+            <a class="btn btn-secondary btn-sm" href="loopgate/#circuit=rule110_24&ablate=gate_XOR_and">Try XOR → OR Ablation</a>
+          </div>
+          <p class="project-stack mono">PyTorch · Triton (sm_120) · WebGPU · WGSL · Python</p>
+        </article>
+
         <article class="project-card" id="project-ai-triage-agent">
           <div class="project-meta">
-            <span class="mono project-kicker">Security Automation · Featured</span>
+            <span class="mono project-kicker">Applied AI &amp; Evaluation</span>
             <a class="project-repo mono" id="repo-ai-triage-agent" href="https://github.com/tfwe/ai-triage-agent" target="_blank" rel="noopener noreferrer">tfwe/ai-triage-agent ↗</a>
           </div>
           <h3 class="project-title">Containerized AI Security Triage Agent</h3>
           <p class="project-desc">
-            Automated SOC alert triage pipeline parsing six vendor log formats (Cisco ASA, ECAR EDR, Snort/Suricata, Linux, Windows Event XML, and Zeek) into a read-only SQLite store (<code>mode=ro</code>). Enforces structured Pydantic outputs and runs a Dockerized offline-replayable evaluation harness benchmarked against a deterministic rules baseline.
+            Automated alert triage pipeline parsing six vendor log formats (Cisco ASA, ECAR EDR, Snort/Suricata, Linux, Windows Event XML, and Zeek) into a read-only SQLite store (<code>mode=ro</code>). Enforces structured Pydantic outputs and runs a Dockerized offline-replayable evaluation harness benchmarked against a deterministic rules baseline.
           </p>
           <ul class="metric-list mono">
             <li>90.3% golden accuracy (28/31)</li>
@@ -127,7 +152,7 @@
 
         <article class="project-card" id="project-calgary-permit-pipeline">
           <div class="project-meta">
-            <span class="mono project-kicker">Data Engineering · Featured</span>
+            <span class="mono project-kicker">Data Engineering</span>
             <a class="project-repo mono" id="repo-calgary-permit-pipeline" href="https://github.com/tfwe/calgary-permit-pipeline" target="_blank" rel="noopener noreferrer">tfwe/calgary-permit-pipeline ↗</a>
           </div>
           <h3 class="project-title">Calgary Permit Lead Pipeline</h3>
@@ -226,16 +251,14 @@
 
       <div class="skills-grid">
         <div class="skill-group">
-          <h3 class="skill-heading mono">Security &amp; Detection</h3>
+          <h3 class="skill-heading mono">AI &amp; ML Systems</h3>
           <ul class="skill-list">
-            <li>Microsoft Sentinel</li>
-            <li>FortiSIEM</li>
-            <li>FortiSOAR</li>
-            <li>ASOC / SOAR</li>
-            <li>KQL</li>
-            <li>IDPS / NGFW</li>
-            <li>Network Telemetry</li>
-            <li>Incident Response</li>
+            <li>PyTorch</li>
+            <li>Triton GPU Kernels</li>
+            <li>FP16 / BF16 / TF32 Numerics</li>
+            <li>WebGPU / WGSL</li>
+            <li>Mechanistic Interpretability</li>
+            <li>Offline Evaluation Harnesses</li>
           </ul>
         </div>
 
@@ -247,18 +270,19 @@
             <li>SQL</li>
             <li>Bash</li>
             <li>ETL Pipelines</li>
-            <li>Offline Evaluation Harnesses</li>
+            <li>Reproducible Benchmarks</li>
           </ul>
         </div>
 
         <div class="skill-group">
-          <h3 class="skill-heading mono">Infrastructure</h3>
+          <h3 class="skill-heading mono">Infrastructure &amp; Security</h3>
           <ul class="skill-list">
-            <li>Docker</li>
             <li>Linux (NixOS, Ubuntu)</li>
+            <li>Docker</li>
             <li>Azure</li>
             <li>Git / GitHub Actions</li>
             <li>Tailscale</li>
+            <li>SIEM / SOAR (Sentinel, KQL)</li>
           </ul>
         </div>
       </div>
@@ -278,7 +302,7 @@
     <section id="contact" class="section container reveal contact-section">
       <h2 class="contact-title">Get in touch</h2>
       <p class="contact-copy">
-        Open to early-career and junior roles in Security Automation, SOC / Detection Engineering, and Python backend development — prioritizing Calgary-local, remote, and Canada-wide opportunities.
+        Open to early-career roles and research engineering opportunities in AI Research, ML Systems, and Python engineering — prioritizing Calgary-local, remote, and Canada-wide opportunities.
       </p>
       <div class="contact-actions">
         <a class="btn btn-primary" id="mailto-contact" href="mailto:hi@carloflores.com">Email hi@carloflores.com</a>
