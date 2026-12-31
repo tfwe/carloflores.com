@@ -798,3 +798,21 @@ code {
     display: block;
   }
 }
+
+/* Featured project & action row */
+.project-card-featured {
+  border-color: var(--border-strong);
+  border-left: 3px solid var(--accent);
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0 0 1.1rem;
+}
+
+.btn-sm {
+  padding: 0.44rem 0.82rem;
+  font-size: 0.82rem;
+}
