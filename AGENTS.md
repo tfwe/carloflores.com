@@ -31,3 +31,10 @@ Guidance for AI agents (Antigravity, Hermes, or local coding agents) working on 
 - **Featured projects:** Lead with `loopgate` (linking to `/writing/loopgate/`, `/loopgate/`, and the live `XOR → OR` ablation), followed by `ai-triage-agent` (with honest rules-baseline disclosure) and `calgary-permit-pipeline`. Secondary "Systems & Tooling" lists `nixos`/`pi-nixos` and `llm-arbiter`.
 - **Keep off the page unless Carlo explicitly asks:** LoRA / `soc-triage-lora`, `hermes-ops-layer`, `emotion-vectors-repro`, `activation-steering-lab`, and `jobsearch-public`.
 - **Contact:** Use `hi@carloflores.com`, GitHub (`https://github.com/tfwe`), and LinkedIn (`https://www.linkedin.com/in/carlo-flores/`). **Never publish Carlo's personal phone number.**
+
+## Single Source of Truth & Drift Prevention
+
+- `profile.json` is the canonical source of truth for Carlo's positioning, active certifications, featured projects, systems/tooling repos, contact links, and excluded slugs.
+- `scripts/check_profile.py` validates `profile.json` against `public/index.html` (bio length, active cert presence & expiry dates, featured/tooling repo URLs, contact links, and excluded slugs) and deterministically renders `tfwe/tfwe/README.md` via `--render-github-readme`.
+- `.github/workflows/profile-ci.yml` runs `check_profile.py` on every PR, push to `main`, and monthly on the 1st (`0 9 1 * *`) to catch expired certifications before they go stale.
+- `.github/workflows/sync-github-profile.yml` automatically updates `tfwe/tfwe/README.md` on merge to `main` whenever `profile.json` changes (requires a `PROFILE_SYNC_TOKEN` repository secret with `contents:write` on `tfwe/tfwe`; skips cleanly if unset).

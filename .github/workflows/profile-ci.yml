@@ -1,0 +1,27 @@
+name: Profile Consistency CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Monthly check on the 1st at 09:00 UTC to catch expired certifications.
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+jobs:
+  check-profile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate profile.json against public/index.html
+        run: |
+          python3 scripts/check_profile.py --render-github-readme /tmp/rendered_readme.md
+          test -s /tmp/rendered_readme.md
