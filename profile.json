@@ -1,0 +1,84 @@
+{
+  "name": "Carlo Flores",
+  "handle": "tfwe",
+  "positioning": "AI Research, ML Systems & Python Engineering",
+  "location": "Calgary, AB (open to remote & relocation)",
+  "education": "B.C.S. Honours (AI & ML), Carleton University",
+  "previous_role": "Previously Security Content Engineer at Bell Cyber",
+  "summary": "I build small, inspectable AI systems, model security / adversarial evaluation harnesses, and reproducible Python engineering with honest benchmarks.",
+  "github_bio": "AI Research, ML Systems & Python Engineering · Calgary, AB · B.C.S. Honours (AI & ML) · Prev. Bell Cyber",
+  "links": {
+    "website": "https://carloflores.com",
+    "github": "https://github.com/tfwe",
+    "linkedin": "https://www.linkedin.com/in/carlo-flores/",
+    "email": "hi@carloflores.com"
+  },
+  "certifications": [
+    {
+      "code": "CCFA",
+      "name": "CrowdStrike Certified Falcon Administrator",
+      "issuer": "CrowdStrike",
+      "issued": "2025-11",
+      "expires": "2028-11"
+    }
+  ],
+  "featured_projects": [
+    {
+      "slug": "loopgate",
+      "repo_url": "https://github.com/tfwe/loopgate",
+      "description": "Analytically constructed, zero-training 146-weight looped transformer that executes arbitrary clocked digital circuits encoded in input tokens. 100% bit-exact in FP16/BF16, 1.30M passes/s in a single persistent Triton kernel (`sm_120`), plus a zero-backend WebGPU ablation lab.",
+      "links": [
+        {
+          "label": "Write-up",
+          "url": "https://carloflores.com/writing/loopgate/"
+        },
+        {
+          "label": "Live WebGPU Demo",
+          "url": "https://carloflores.com/loopgate/"
+        }
+      ]
+    },
+    {
+      "slug": "ai-triage-agent",
+      "repo_url": "https://github.com/tfwe/ai-triage-agent",
+      "description": "Containerized multi-vendor alert triage pipeline (6 log formats → read-only SQLite, Pydantic schemas) with an offline-replayable eval harness (90.3% golden accuracy, 0 missed detections, benchmarked honestly against a 100% rules baseline and CIC-IDS2017 / Bot-IoT holdouts)."
+    },
+    {
+      "slug": "calgary-permit-pipeline",
+      "repo_url": "https://github.com/tfwe/calgary-permit-pipeline",
+      "description": "Municipal open-data ETL and contact-enrichment pipeline (~300 cached companies, ~2,900 lines of offline `pytest` with HTTP fixture replay)."
+    }
+  ],
+  "systems_tooling": [
+    {
+      "repos": [
+        {
+          "slug": "nixos",
+          "repo_url": "https://github.com/tfwe/nixos"
+        },
+        {
+          "slug": "pi-nixos",
+          "repo_url": "https://github.com/tfwe/pi-nixos"
+        }
+      ],
+      "description": "Declarative NixOS 26.11 fleet (laptop, desktop, WSL2, Raspberry Pi 4B) with `sops-nix` secrets and atomic Tailscale deploys."
+    },
+    {
+      "repos": [
+        {
+          "slug": "llm-arbiter",
+          "repo_url": "https://github.com/tfwe/llm-arbiter"
+        }
+      ],
+      "description": "Zero-dependency Python stdlib OpenAI-compatible HTTP proxy with TOML routing policy and GPU/RAM-aware failover."
+    }
+  ],
+  "excluded_slugs": [
+    "soc-triage-lora",
+    "hermes-ops-layer",
+    "emotion-vectors-repro",
+    "activation-steering-lab",
+    "jobsearch-public",
+    "SC-200"
+  ]
+}
