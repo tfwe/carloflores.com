@@ -27,7 +27,7 @@ Guidance for AI agents (Antigravity, Hermes, or local coding agents) working on 
   - **Bell Cyber** (`09/2025 – 02/2026`) — keep as **one continuous stretch** ("Security Content Engineer (converted from SOC Analyst Co-op)"), never split into two entries.
   - **Wireless Wave** (`05/2024 – 08/2024`) — one plain line (retail technical sales; no compliance/privacy framing).
   - **Carleton University** (`09/2019 – 05/2025`) — B.C.S., Honours (AI & ML specialization).
-  - **Certifications:** Microsoft **SC-200** and CrowdStrike **CCFA**.
+  - **Certifications:** CrowdStrike **CCFA** (Microsoft SC-200 expired Oct 2026 and removed).
 - **Featured projects:** Lead with `loopgate` (linking to `/writing/loopgate/`, `/loopgate/`, and the live `XOR → OR` ablation), followed by `ai-triage-agent` (with honest rules-baseline disclosure) and `calgary-permit-pipeline`. Secondary "Systems & Tooling" lists `nixos`/`pi-nixos` and `llm-arbiter`.
 - **Keep off the page unless Carlo explicitly asks:** LoRA / `soc-triage-lora`, `hermes-ops-layer`, `emotion-vectors-repro`, `activation-steering-lab`, and `jobsearch-public`.
 - **Contact:** Use `hi@carloflores.com`, GitHub (`https://github.com/tfwe`), and LinkedIn (`https://www.linkedin.com/in/carlo-flores/`). **Never publish Carlo's personal phone number.**
