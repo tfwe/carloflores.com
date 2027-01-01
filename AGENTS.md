@@ -22,7 +22,7 @@ Guidance for AI agents (Antigravity, Hermes, or local coding agents) working on 
 
 ## Content Guardrails (Aligned with 2026-12-30 AI Research Pivot)
 
-- **Positioning:** Early-career AI Research, ML Systems & Python Engineer based in **Calgary, AB** (open to remote & relocation in Canada) — transitioning away from cybersecurity toward mechanistic interpretability, GPU kernels, and verifiable ML systems while keeping past Bell Cyber experience honest.
+- **Positioning:** Early-career AI Research, ML Systems & Python Engineer based in **Calgary, AB** (open to remote & relocation) — transitioning from cybersecurity toward inspectable AI systems, model security, adversarial evals, and verifiable ML systems (keep Triton/GPU kernels scoped to the loopgate card & Skills rather than site-wide H1) while keeping past Bell Cyber experience honest.
 - **Primary anchors:**
   - **Bell Cyber** (`09/2025 – 02/2026`) — keep as **one continuous stretch** ("Security Content Engineer (converted from SOC Analyst Co-op)"), never split into two entries.
   - **Wireless Wave** (`05/2024 – 08/2024`) — one plain line (retail technical sales; no compliance/privacy framing).
